@@ -1,0 +1,125 @@
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: #101114;
+  color: #ffffff;
+  font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+  min-height: 100vh;
+  padding: env(safe-area-inset-top) 20px env(safe-area-inset-bottom);
+}
+
+.app {
+  max-width: 600px;
+  margin: 0 auto;
+  padding-top: 25px;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 35px;
+}
+
+.logo {
+  font-size: 23px;
+  font-weight: 900;
+  letter-spacing: 2px;
+}
+
+.logo span {
+  color: #8b80ff;
+}
+
+.status {
+  color: #777984;
+  font-size: 10px;
+  letter-spacing: 2px;
+}
+
+.player {
+  background: #191a20;
+  padding: 15px;
+  border-radius: 22px;
+  border: 1px solid #292a32;
+}
+
+.video-placeholder {
+  aspect-ratio: 16 / 9;
+  background: #252630;
+  border-radius: 15px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: #a5a6b0;
+  gap: 15px;
+}
+
+.play-icon {
+  font-size: 40px;
+  color: #8b80ff;
+}
+
+.video-placeholder p {
+  font-size: 13px;
+}
+
+.video-info {
+  padding: 20px 5px;
+}
+
+.video-info h2 {
+  font-size: 19px;
+  margin-bottom: 7px;
+}
+
+.video-info p {
+  color: #888995;
+  font-size: 12px;
+}
+
+button {
+  width: 100%;
+  border: none;
+  border-radius: 13px;
+  padding: 17px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.primary-button {
+  background: #8b80ff;
+  color: white;
+}
+
+.controls {
+  margin-top: 25px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.shuffle-status {
+  color: #8b80ff;
+  font-size: 11px;
+  letter-spacing: 2px;
+  text-align: center;
+}
+
+.next-button {
+  background: #24252d;
+  color: white;
+  border: 1px solid #353640;
+}
+
+button:active {
+  opacity: 0.7;
+  transform: scale(0.98);
+}
