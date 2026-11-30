@@ -4,6 +4,7 @@ const nextButton = document.getElementById("next-video");
 const videoCount = document.getElementById("video-count");
 const videoList = document.getElementById("video-list");
 const libraryCount = document.getElementById("library-count");
+const videoTitle = document.querySelector(".video-info h2");
 
 let videos = [];
 let shuffledVideos = [];
@@ -13,7 +14,6 @@ let currentObjectURL = null;
 
 let silentMode = localStorage.getItem("shuffle-silent") === "true";
 
-// Výběr videosouborů
 const fileInput = document.createElement("input");
 fileInput.type = "file";
 fileInput.accept = "video/*";
@@ -22,7 +22,7 @@ fileInput.style.display = "none";
 
 document.body.appendChild(fileInput);
 
-// Tlačítko Spotify režimu
+// Spotify režim
 const muteButton = document.createElement("button");
 muteButton.className = "next-button";
 muteButton.style.marginTop = "10px";
@@ -47,7 +47,7 @@ muteButton.addEventListener("click", () => {
   updateMuteButton();
 });
 
-// Vytvoření video přehrávače
+// Přehrávač
 function createPlayer() {
   const placeholder = document.querySelector(".video-placeholder");
   const video = document.createElement("video");
@@ -64,105 +64,71 @@ function createPlayer() {
   video.style.borderRadius = "15px";
 
   placeholder.replaceWith(video);
-
   video.addEventListener("ended", nextVideo);
 
   return video;
 }
 
-// Jednoznačné určení souboru
 function getVideoKey(file) {
   return `${file.name}-${file.size}-${file.lastModified}`;
 }
 
-// Náhodné promíchání seznamu
-function shufflePlaylist() {
-  shuffledVideos = [...videos];
+// Náhodné pořadí
+function shuffle(items) {
+  const result = [...items];
 
-  for (let i = shuffledVideos.length - 1; i > 0; i--) {
+  for (let i = result.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
-
-    [shuffledVideos[i], shuffledVideos[j]] =
-      [shuffledVideos[j], shuffledVideos[i]];
+    [result[i], result[j]] = [result[j], result[i]];
   }
 
-  currentIndex = -1;
+  return result;
 }
 
-// Výběr dalších videí
 function selectVideos() {
   fileInput.click();
 }
 
-// Přidání videí do knihovny
+// Přidávání videí
 function loadVideos() {
   const selectedFiles = Array.from(fileInput.files);
 
-  let added = 0;
+  const newFiles = selectedFiles.filter(file =>
+    file.type.startsWith("video/") &&
+    !videos.some(existing =>
+      getVideoKey(existing) === getVideoKey(file)
+    )
+  );
 
-  selectedFiles.forEach(file => {
-    if (!file.type.startsWith("video/")) return;
-
-    const alreadyExists = videos.some(
-      existing => getVideoKey(existing) === getVideoKey(file)
-    );
-
-    if (!alreadyExists) {
-      videos.push(file);
-      added++;
-    }
-  });
-
+  videos.push(...newFiles);
   fileInput.value = "";
 
   if (videos.length === 0) return;
 
-  // Zachování právě přehrávaného videa
-  const oldCurrentVideo = currentVideo
-    ? shuffledVideos[currentIndex]
-    : null;
-
-  if (oldCurrentVideo) {
-    shuffledVideos = [
-      oldCurrentVideo,
-      ...videos.filter(file =>
-        getVideoKey(file) !== getVideoKey(oldCurrentVideo)
-      )
-    ];
-
-    currentIndex = 0;
-  } else {
-    shufflePlaylist();
-  }
-
   if (!currentVideo) {
     currentVideo = createPlayer();
+    shuffledVideos = shuffle(videos);
+    currentIndex = -1;
     nextVideo();
+  } else if (newFiles.length > 0) {
+    const newOrder = shuffle(newFiles);
+    shuffledVideos.splice(currentIndex + 1, 0, ...newOrder);
   }
 
   renderLibrary();
-
-  videoCount.textContent =
-    `Načteno ${videos.length} videí`;
-
-  if (added === 0) {
-    console.log("Žádná nová videa nebyla přidána.");
-  }
 }
 
-// Zobrazení knihovny
+// Knihovna bez názvů souborů
 function renderLibrary() {
   videoList.innerHTML = "";
   libraryCount.textContent = `${videos.length} videí`;
 
   if (videos.length === 0) {
-    videoList.textContent =
-      "Zatím nemáš přidaná žádná videa.";
-    videoList.className = "video-list";
+    videoList.textContent = "Zatím nemáš přidaná žádná videa.";
     return;
   }
 
-  videos.forEach(file => {
+  videos.forEach((file, index) => {
     const item = document.createElement("div");
     item.className = "video-item";
 
@@ -174,13 +140,13 @@ function renderLibrary() {
 
     const name = document.createElement("div");
     name.className = "video-item-name";
-    name.textContent = file.name;
+    name.textContent = `Video ${index + 1}`;
 
     const status = document.createElement("div");
     status.className = "video-item-status";
 
     const isPlaying =
-      currentVideo &&
+      currentIndex >= 0 &&
       shuffledVideos[currentIndex] &&
       getVideoKey(shuffledVideos[currentIndex]) === getVideoKey(file);
 
@@ -210,11 +176,14 @@ function renderLibrary() {
 // Odebrání videa
 function removeVideo(file) {
   const key = getVideoKey(file);
+  const playingFile = shuffledVideos[currentIndex];
 
   const wasPlaying =
-    currentVideo &&
-    shuffledVideos[currentIndex] &&
-    getVideoKey(shuffledVideos[currentIndex]) === key;
+    playingFile && getVideoKey(playingFile) === key;
+
+  const removedIndex = shuffledVideos.findIndex(
+    item => getVideoKey(item) === key
+  );
 
   videos = videos.filter(
     item => getVideoKey(item) !== key
@@ -228,7 +197,8 @@ function removeVideo(file) {
 
   if (wasPlaying) {
     if (videos.length > 0) {
-      shufflePlaylist();
+      shuffledVideos = shuffle(videos);
+      currentIndex = -1;
       nextVideo();
     } else {
       currentVideo.pause();
@@ -237,22 +207,16 @@ function removeVideo(file) {
 
       currentIndex = -1;
       videoCount.textContent = "Žádné video";
+      videoTitle.textContent = "Žádné video";
     }
-  } else if (currentVideo) {
-    currentIndex = shuffledVideos.findIndex(
-      item => getVideoKey(item) ===
-        getVideoKey(shuffledVideos[currentIndex])
-    );
-  }
-
-  if (videos.length === 0) {
-    videoCount.textContent = "Zatím nebyla načtena videa";
+  } else if (removedIndex >= 0 && removedIndex < currentIndex) {
+    currentIndex--;
   }
 
   renderLibrary();
 }
 
-// Přehrání dalšího videa
+// Další video
 function nextVideo() {
   if (videos.length === 0) {
     videoCount.textContent = "Nejdříve vyber videa";
@@ -262,7 +226,7 @@ function nextVideo() {
   currentIndex++;
 
   if (currentIndex >= shuffledVideos.length) {
-    shufflePlaylist();
+    shuffledVideos = shuffle(videos);
     currentIndex = 0;
   }
 
@@ -278,8 +242,9 @@ function nextVideo() {
   currentVideo.src = currentObjectURL;
   currentVideo.load();
 
+  videoTitle.textContent = "Právě se přehrává";
   videoCount.textContent =
-    `${currentIndex + 1} / ${shuffledVideos.length} · ${file.name}`;
+    `Video ${videos.indexOf(file) + 1} · ${currentIndex + 1} z ${shuffledVideos.length}`;
 
   currentVideo.onloadedmetadata = () => {
     const savedPosition = Number(
@@ -312,7 +277,8 @@ function nextVideo() {
   renderLibrary();
 }
 
-// Ovládání
 selectButton.addEventListener("click", selectVideos);
 nextButton.addEventListener("click", nextVideo);
 fileInput.addEventListener("change", loadVideos);
+
+renderLibrary();
