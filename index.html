@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <title>Shuffle Player</title>
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
   <main class="app">
@@ -19,40 +19,82 @@
     <section class="player">
       <div class="video-placeholder">
         <div class="play-icon">▶</div>
-        <p>Vyber svou složku videí</p>
+        <p>Přidej svá videa</p>
       </div>
 
       <div class="video-info">
         <h2>Žádné video</h2>
         <p id="video-count">Zatím nebyla načtena videa</p>
       </div>
-
-      <button id="select-folder" class="primary-button">
-        + Vybrat videa
-      </button>
     </section>
-    
-<section class="library">
-  <div class="library-header">
-    <h2>Moje videa</h2>
-    <span id="library-count">0 videí</span>
-  </div>
-
-  <div id="video-list" class="video-list">
-    <p class="empty-library">
-      Zatím nemáš přidaná žádná videa.
-    </p>
-  </div>
-</section>
 
     <section class="controls">
-      <div class="shuffle-status">⤨ NÁHODNÉ PŘEHRÁVÁNÍ</div>
-      <button id="next-video" class="next-button">
-        Další video →
+      <button id="spotify-button" class="control-button">
+        🔊 Spotify režim
       </button>
+
+      <button id="shuffle-button" class="control-button active">
+        🔀 Shuffle: ZAPNUTO
+      </button>
+
+      <div class="menu-wrapper">
+        <button id="manage-button" class="control-button manage-button">
+          ＋ Přidat / odebrat
+        </button>
+
+        <div id="manage-menu" class="manage-menu hidden">
+          <button id="add-files">＋ Přidat videa ze souborů</button>
+          <button id="add-stream">↗ Přidat stream přes URL</button>
+          <button id="remove-current" class="danger-option">
+            − Odebrat aktuální video
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section class="library">
+      <div class="library-header">
+        <h2>Moje videa</h2>
+        <span id="library-count">0 videí</span>
+      </div>
+
+      <div id="video-list" class="video-list">
+        <p class="empty-library">Zatím nemáš přidaná žádná videa.</p>
+      </div>
     </section>
   </main>
 
-  <script src="app.js"></script>
+  <input
+    id="file-input"
+    type="file"
+    accept="video/*"
+    multiple
+    hidden
+  >
+
+  <div id="url-modal" class="modal hidden">
+    <form id="url-form" class="modal-content">
+      <h2>Přidat stream</h2>
+      <p>Vlož přímý odkaz na video nebo stream.</p>
+
+      <input
+        id="stream-url"
+        type="url"
+        placeholder="https://..."
+        required
+      >
+
+      <div class="modal-buttons">
+        <button type="button" id="cancel-url" class="secondary-button">
+          Zrušit
+        </button>
+        <button type="submit" class="confirm-button">
+          Přidat
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <script src="app.js?v=2"></script>
 </body>
 </html>
