@@ -9,6 +9,10 @@ let currentIndex = -1;
 let currentVideoElement = null;
 let currentObjectURL = null;
 
+// Zapamatování režimu zvuku
+let silentMode = localStorage.getItem("shuffle-silent") === "true";
+
+// Vytvoření výběru videí
 const fileInput = document.createElement("input");
 fileInput.type = "file";
 fileInput.accept = "video/*";
@@ -16,6 +20,33 @@ fileInput.multiple = true;
 fileInput.style.display = "none";
 
 document.body.appendChild(fileInput);
+
+// Tlačítko Spotify režimu
+const muteButton = document.createElement("button");
+muteButton.className = "next-button";
+muteButton.style.marginTop = "10px";
+document.querySelector(".controls").appendChild(muteButton);
+
+function updateMuteButton() {
+  muteButton.textContent = silentMode
+    ? "🔇 Spotify režim: ZAPNUTO"
+    : "🔊 Spotify režim: VYPNUTO";
+}
+
+updateMuteButton();
+
+// Zapnutí a vypnutí zvuku
+muteButton.addEventListener("click", () => {
+  silentMode = !silentMode;
+
+  localStorage.setItem("shuffle-silent", silentMode);
+
+  if (currentVideoElement) {
+    currentVideoElement.muted = silentMode;
+  }
+
+  updateMuteButton();
+});
 
 // Vytvoření přehrávače
 function createPlayer() {
@@ -26,6 +57,7 @@ function createPlayer() {
   video.controls = true;
   video.playsInline = true;
   video.preload = "metadata";
+  video.muted = silentMode;
 
   video.style.width = "100%";
   video.style.height = "100%";
@@ -38,6 +70,7 @@ function createPlayer() {
   return video;
 }
 
+// Náhodné pořadí videí
 function shufflePlaylist() {
   shuffledVideos = [...videos];
 
@@ -51,6 +84,7 @@ function shufflePlaylist() {
   currentIndex = -1;
 }
 
+// Výběr videí
 function selectVideos() {
   fileInput.click();
 }
@@ -72,10 +106,12 @@ function loadVideos() {
   nextVideo();
 }
 
+// Identifikace videa pro ukládání pozice
 function getVideoKey(video) {
   return `shuffle-position-${video.name}-${video.size}-${video.lastModified}`;
 }
 
+// Další video
 function nextVideo() {
   if (videos.length === 0) {
     videoCount.textContent = "Nejdříve vyber videa";
@@ -97,6 +133,7 @@ function nextVideo() {
 
   currentObjectURL = URL.createObjectURL(video);
 
+  currentVideoElement.muted = silentMode;
   currentVideoElement.src = currentObjectURL;
   currentVideoElement.load();
 
@@ -128,8 +165,6 @@ function nextVideo() {
       );
     }
   };
-
-  console.log("Přehrávám:", video.name);
 }
 
 selectButton.addEventListener("click", selectVideos);
