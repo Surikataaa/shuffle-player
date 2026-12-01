@@ -19,6 +19,9 @@ const urlForm = document.getElementById("url-form");
 const streamUrlInput = document.getElementById("stream-url");
 const cancelUrlButton = document.getElementById("cancel-url");
 
+const zipInput = document.getElementById("zip-input");
+const addZipButton = document.getElementById("add-zip");
+
 let videos = [];
 let cycleOrder = [];
 let playedIds = new Set();
@@ -277,6 +280,77 @@ function addEntries(entries) {
 
   renderLibrary();
 }
+// Načítání ZIP archivů
+
+addZipButton.addEventListener("click", () => {
+  closeMenu();
+  zipInput.click();
+});
+
+zipInput.addEventListener("change", async () => {
+  const file = zipInput.files[0];
+
+  if (!file) return;
+
+  videoCount.textContent = "Prohledávám ZIP archiv...";
+
+  try {
+    const zip = await import(
+      "https://cdn.jsdelivr.net/npm/@zip.js/zip.js@2.7.57/+esm"
+    );
+
+    const reader = new zip.ZipReader(
+      new zip.BlobReader(file)
+    );
+
+    const entries = await reader.getEntries();
+
+    const videoExtensions = [
+      ".mp4", ".mov", ".m4v", ".webm", ".mkv", ".avi"
+    ];
+
+    const foundVideos = entries.filter(entry => {
+      if (entry.directory) return false;
+
+      const name = entry.filename.toLowerCase();
+
+      return videoExtensions.some(extension =>
+        name.endsWith(extension)
+      );
+    });
+
+    const totalBytes = foundVideos.reduce(
+      (total, entry) => total + entry.uncompressedSize,
+      0
+    );
+
+    const totalGB = (totalBytes / 1024 ** 3).toFixed(2);
+
+    await reader.close();
+
+    alert(
+      `ZIP archiv načten!\n\n` +
+      `Nalezená videa: ${foundVideos.length}\n` +
+      `Celková velikost videí: ${totalGB} GB\n\n` +
+      `Přehrávání doplníme v další etapě.`
+    );
+
+    videoCount.textContent =
+      `ZIP: ${foundVideos.length} nalezených videí`;
+
+  } catch (error) {
+    console.error(error);
+
+    alert(
+      "ZIP se nepodařilo načíst. " +
+      "Zkontroluj archiv a zkus to znovu."
+    );
+
+    videoCount.textContent = "Načtení ZIPu se nezdařilo.";
+  }
+
+  zipInput.value = "";
+});
 
 // Spuštění videa
 
