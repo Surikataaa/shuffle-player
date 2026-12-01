@@ -44,6 +44,7 @@
 
         <div id="manage-menu" class="manage-menu hidden">
           <button id="add-files">＋ Přidat videa ze souborů</button>
+          <button id="add-zip">📦 Načíst ZIP archiv</button>
           <button id="add-stream">↗ Přidat stream přes URL</button>
           <button id="remove-current" class="danger-option">
             − Odebrat aktuální video
@@ -71,6 +72,12 @@
     multiple
     hidden
   >
+  <input
+  id="zip-input"
+  type="file"
+  accept=".zip,application/zip"
+  hidden
+>
 
   <div id="url-modal" class="modal hidden">
     <form id="url-form" class="modal-content">
