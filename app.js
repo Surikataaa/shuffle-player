@@ -283,6 +283,7 @@ function addEntries(entries) {
 // Načítání ZIP archivů
 
 addZipButton.addEventListener("click", () => {
+  alert("ZIP tlačítko funguje!");
   closeMenu();
   zipInput.click();
 });
